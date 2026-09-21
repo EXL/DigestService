@@ -53,7 +53,7 @@
 									<td class="td-nowrap" th:text="${post.date}">Date</td>
 									<td class="td-text" th:text="${post.text}">Text</td>
 									<td class="td-nowrap">
-										<a th:href="@{/obey/(edit=${post.id})}" th:text="#{site.obey.content.action.edit}">Edit</a> | <a th:href="@{/obey/delete/{id}(id=${post.id})}" th:text="#{site.obey.content.action.delete}">Delete</a>
+										<a th:href="@{/obey(edit=${post.id})}" th:text="#{site.obey.content.action.edit}">Edit</a> | <a th:href="@{/obey/delete/{id}(id=${post.id})}" th:text="#{site.obey.content.action.delete}">Delete</a>
 									</td>
 								</tr>
 							</table>
@@ -76,7 +76,7 @@
 									<td th:text="${user.id}">ID</td>
 									<td class="td-left" th:utext="${user.avatar}">Avatar</td>
 									<td class="td-nowrap">
-										<a th:href="@{/obey/user/(edit=${user.id})}" th:text="#{site.obey.content.action.edit}">Edit</a> | <a th:href="@{/obey/user/delete/{id}(id=${user.id})}" th:text="#{site.obey.content.action.delete}">Delete</a>
+										<a th:href="@{/obey/user(edit=${user.id})}" th:text="#{site.obey.content.action.edit}">Edit</a> | <a th:href="@{/obey/user/delete/{id}(id=${user.id})}" th:text="#{site.obey.content.action.delete}">Delete</a>
 									</td>
 								</tr>
 							</table>
@@ -163,7 +163,7 @@
 								<td class="td-left" th:utext="${member.role}">Role</td>
 								<td th:utext="${member.enabled}">Enabled</td>
 								<td class="td-nowrap">
-									<a th:href="@{/obey/member/(edit=${member.id})}" th:text="#{site.obey.content.action.edit}">Edit</a> | <a th:href="@{/obey/member/delete/{id}(id=${member.id})}" th:text="#{site.obey.content.action.delete}">Delete</a>
+									<a th:href="@{/obey/member(edit=${member.id})}" th:text="#{site.obey.content.action.edit}">Edit</a> | <a th:href="@{/obey/member/delete/{id}(id=${member.id})}" th:text="#{site.obey.content.action.delete}">Delete</a>
 								</td>
 							</tr>
 						</table>

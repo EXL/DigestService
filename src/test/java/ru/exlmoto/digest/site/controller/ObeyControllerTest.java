@@ -99,6 +99,12 @@ class ObeyControllerTest {
 	}
 
 	@Test
+	@WithMockUser
+	public void testObeyTrailingSlashRedirect() throws Exception {
+		helper.checkRedirect(mvc, "/obey/?edit=5850", "/**/obey?edit=5850");
+	}
+
+	@Test
 	public void testObeyDelete() throws Exception {
 		helper.checkRedirect(mvc, "/obey/delete/100", "/**/ds-auth-login");
 	}

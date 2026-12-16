@@ -59,9 +59,6 @@ public class PostTgHtmlGenerator {
 	@Value("${general.date-day-format}")
 	private String dateFormat;
 
-	@Value("${motofan.birthday-header}")
-	private String birthdayHeader;
-
 	public PostTgHtmlGenerator(LocaleHelper locale, FilterHelper filter) {
 		this.locale = locale;
 		this.filter = filter;
@@ -82,33 +79,31 @@ public class PostTgHtmlGenerator {
 	public String generateMotofanBirthdaysReport(String rawHtml) {
 		if (!StringUtils.isEmptyOrWhitespace(rawHtml)) {
 			try {
-				Element birthdayHead = Jsoup.parse(rawHtml)
-					.getElementsByClass("formsubtitle")
-					.stream()
-					.filter(el -> el.text().contains(birthdayHeader))
-					.findFirst()
-					.orElseThrow(() -> new IllegalStateException("Birthdays header not found"));
+				Element calenIcon = Jsoup.parse(rawHtml).selectFirst("img[src*=calen.gif]");
+				if (calenIcon == null) {
+					throw new IllegalStateException("Birthdays calendar icon not found!");
+				}
 
-				Element birthdayRow = birthdayHead.parent().nextElementSibling();
+				Element birthdayRow = calenIcon.closest("tr");
 				if (birthdayRow == null) {
-					throw new IllegalStateException("Birthdays row not found");
+					throw new IllegalStateException("Birthdays row not found!");
 				}
 
 				Element cell = birthdayRow.selectFirst("td.row2");
 				if (cell == null) {
-					throw new IllegalStateException("Birthdays cell not found");
+					throw new IllegalStateException("Birthdays cell not found!");
 				}
 
 				Element firstBold = cell.getElementsByTag("b").first();
 				if (firstBold == null) {
-					throw new IllegalStateException("Birthdays count not found");
+					throw new IllegalStateException("Birthdays count not found!");
 				}
 				int count = Integer.parseInt(firstBold.text().trim());
 
 				String cellString = cell.toString();
 				int firstLinkIdx = cellString.indexOf("<a ");
 				if (firstLinkIdx == -1) {
-					throw new IllegalStateException("No birthday user links found");
+					throw new IllegalStateException("No birthday user links found!");
 				}
 
 				String rawString = filter.removeHtmlTags(cellString.substring(firstLinkIdx));

@@ -59,7 +59,8 @@ public class PostTgHtmlGenerator {
 	@Value("${general.date-day-format}")
 	private String dateFormat;
 
-	private final int MOTOFAN_BIRTHDAY_TABLE_INDEX = 1;
+	@Value("${motofan.birthday-header}")
+	private String birthdayHeader;
 
 	public PostTgHtmlGenerator(LocaleHelper locale, FilterHelper filter) {
 		this.locale = locale;
@@ -81,24 +82,52 @@ public class PostTgHtmlGenerator {
 	public String generateMotofanBirthdaysReport(String rawHtml) {
 		if (!StringUtils.isEmptyOrWhitespace(rawHtml)) {
 			try {
-				Element table = Jsoup.parse(rawHtml).getElementsByClass("formsubtitle")
-					.get(MOTOFAN_BIRTHDAY_TABLE_INDEX).parent().parent();
-				Element cell = table.getElementsByClass("row2").get(MOTOFAN_BIRTHDAY_TABLE_INDEX);
-				int count = Integer.parseInt(cell.getElementsByTag("b").first().text());
-				String cellString = cell.toString();
-				String rawString = filter.removeHtmlTags(cellString.substring(cellString.indexOf("<a href")));
-				StringBuilder birthdays = new StringBuilder();
-				String birthdaysString = "• " + filter.strip(rawString).replaceAll(" • ", "\n• ");
-				BufferedReader reader = new BufferedReader(new StringReader(birthdaysString));
-				String line = reader.readLine();
-				while (line != null) {
-					birthdays.append(filter.replaceLast(line, "(", " ("));
-					birthdays.append("\n");
-					line = reader.readLine();
+				Element birthdayHead = Jsoup.parse(rawHtml)
+					.getElementsByClass("formsubtitle")
+					.stream()
+					.filter(el -> el.text().contains(birthdayHeader))
+					.findFirst()
+					.orElseThrow(() -> new IllegalStateException("Birthdays header not found"));
+
+				Element birthdayRow = birthdayHead.parent().nextElementSibling();
+				if (birthdayRow == null) {
+					throw new IllegalStateException("Birthdays row not found");
 				}
-				return String.format(locale.i18n("motofan.birthday"),
+
+				Element cell = birthdayRow.selectFirst("td.row2");
+				if (cell == null) {
+					throw new IllegalStateException("Birthdays cell not found");
+				}
+
+				Element firstBold = cell.getElementsByTag("b").first();
+				if (firstBold == null) {
+					throw new IllegalStateException("Birthdays count not found");
+				}
+				int count = Integer.parseInt(firstBold.text().trim());
+
+				String cellString = cell.toString();
+				int firstLinkIdx = cellString.indexOf("<a ");
+				if (firstLinkIdx == -1) {
+					throw new IllegalStateException("No birthday user links found");
+				}
+
+				String rawString = filter.removeHtmlTags(cellString.substring(firstLinkIdx));
+				StringBuilder birthdays = new StringBuilder();
+				String birthdaysString = "• " + filter.strip(rawString).replaceAll("\\s*•\\s*", "\n• ");
+
+				try (BufferedReader reader = new BufferedReader(new StringReader(birthdaysString))) {
+					String line;
+					while ((line = reader.readLine()) != null) {
+						birthdays.append(filter.replaceLast(line, "(", " (")).append("\n");
+					}
+				}
+
+				return String.format(
+					locale.i18n("motofan.birthday"),
 					filter.getDateFromTimeStamp(dateFormat, Locale.forLanguageTag(lang), FilterHelper.getCurrentUnixTime()),
-						"<pre>\n" + Encode.forHtml(birthdays.toString().trim()) + "\n</pre>", count);
+					"<pre>\n" + Encode.forHtml(birthdays.toString().trim()) + "\n</pre>",
+					count
+				);
 			} catch (RuntimeException | IOException re_and_ioe) {
 				log.error("Cannot parse MotoFan.Ru page.", re_and_ioe);
 			}
